@@ -1,56 +1,102 @@
 # CyberSim
 
-CyberSim es un entrenador web de concienciación en ciberseguridad. Permite practicar con escenarios ficticios de phishing, inspeccionar señales y aprender de las decisiones sin abrir enlaces externos ni ejecutar archivos.
+> Aprende a detectar un ataque antes de caer en él.
 
-> **Estado del proyecto:** el entrenador individual está implementado. La consola de organizaciones, el envío de campañas, las cuentas y la API descritos en [`docs/`](./docs/README.md) son planificación; todavía no existen en la aplicación.
+CyberSim es un entrenador web de concienciación en ciberseguridad. En lugar de leer teoría, la persona se enfrenta a situaciones simuladas: recibe un mensaje, inspecciona el remitente, los enlaces y el contenido, y decide qué hacer. Cada decisión se explica para convertir el error en aprendizaje.
 
-## Funcionalidades actuales
+**Demo en vivo:** [https://cybersimulator-delta.vercel.app](https://cybersimulator-delta.vercel.app)
 
-- Cinco escenarios de phishing en español, definidos como JSON.
+## Objetivo
+
+La mayoría de incidentes de seguridad empiezan con una acción humana: un correo que parece legítimo, un enlace que pide verificar una cuenta o una petición urgente. CyberSim busca reforzar esa primera línea de defensa con práctica guiada y un método sencillo, sin tecnicismos innecesarios y sin castigar el error.
+
+## Principios fundamentales que se practican
+
+Los escenarios se basan en señales comprobables, no en intuiciones:
+
+- **Remitente:** el dominio del correo, no solo el nombre que se muestra.
+- **Destino real de los enlaces:** pasar el cursor o inspeccionar la URL antes de pulsar.
+- **Urgencia y presión:** los mensajes que obligan a actuar "ya" son una señal de alarma.
+- **Petición de datos:** ninguna entidad legítima pide contraseñas, códigos de un solo uso o datos bancarios por correo.
+- **Canal alternativo:** ante la duda, verificar por otro medio (web oficial, teléfono conocido).
+- **Reportar:** avisar al equipo de seguridad es siempre una buena decisión.
+
+## Funcionalidades
+
+- Cinco escenarios de phishing en español, definidos como datos (JSON) y fácilmente ampliables.
 - Inspección de remitente, contenido, Reply-To y URLs simuladas.
-- Puntuación por decisiones y señales detectadas.
-- Panel personal con XP, nivel y progreso.
-- Persistencia local en el navegador mediante `localStorage`; no hay cuenta ni sincronización entre dispositivos.
+- Puntuación basada en la acción elegida y en las señales identificadas.
+- Panel personal con XP, nivel de práctica y porcentaje de detección.
+- Explicación de cada señal tras completar el escenario.
+- Progreso guardado en el navegador (`localStorage`), sin necesidad de cuenta.
 
-Los nombres, personas, marcas y dominios de los escenarios son ficticios. El contenido se representa como texto: los enlaces de los mensajes no se navegan y los adjuntos no se descargan ni ejecutan.
+## Enfoque y límites
 
-## Tecnología
+CyberSim es una herramienta **educativa y estática**:
 
-- Next.js 15 y React 19
+- Todos los escenarios son ficticios: personas, marcas y dominios están inventados.
+- Los enlaces no se navegan y los adjuntos no se descargan ni se ejecutan.
+- No hay envío de correos, captura de credenciales ni backend.
+- No debe usarse para campañas reales ni para introducir datos personales.
+
+## Tecnologías
+
+- [Next.js](https://nextjs.org/) 15 y React 19
 - TypeScript
 - Tailwind CSS 4
 - Framer Motion
 
-Se requiere Node.js 20.9 o posterior y npm.
+## Ejecución en local
 
-## Desarrollo local
+Requisitos: Node.js 20.9 o superior y npm.
 
 ```bash
+git clone https://github.com/TU-USUARIO/cybersim.git
+cd cybersim
 npm ci
 npm run dev
 ```
 
-Abre <http://localhost:3000>. Para validar antes de publicar:
+Abre [http://localhost:3000](http://localhost:3000/) en el navegador.
+
+Antes de publicar cambios:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-No se necesitan variables de entorno para la versión actual. No añadas secretos al repositorio ni variables `NEXT_PUBLIC_*` con credenciales: cualquier valor de ese tipo queda expuesto al navegador.
+## Estructura básica
 
-## Despliegue en Vercel con GitHub
+```text
+app/          Rutas y páginas (Next.js App Router)
+components/   Interfaz reutilizable (panel, jugador de escenarios)
+lib/          Motor de puntuación, progreso y criterios de señales
+types/        Tipos TypeScript de escenarios
+data/         Escenarios en JSON
+docs/         Documentación de producto, arquitectura y seguridad
+```
 
-1. Sube el repositorio a GitHub.
-2. En Vercel, selecciona **Add New → Project** e importa el repositorio.
-3. Deja que Vercel detecte Next.js. Los comandos por defecto (`npm install` y `npm run build`) son compatibles; para instalaciones reproducibles puede configurarse `npm ci`.
-4. No hacen falta variables de entorno para esta versión.
-5. Pulsa **Deploy**. Vercel publicará el proyecto y creará despliegues de vista previa para los cambios enviados a otras ramas o pull requests.
+## Despliegue
 
-La aplicación aplica una política CSP y encabezados de seguridad desde Next.js. CSP permite scripts y estilos inline por compatibilidad con el runtime actual de Next.js y el diseño; no se habilita `unsafe-eval`.
+El proyecto está preparado para desplegarse en [Vercel](https://vercel.com/) conectando el repositorio de GitHub. Vercel detecta Next.js automáticamente y no requiere variables de entorno.
 
-## Seguridad y alcance
+Si necesitas añadir configuración en el futuro, no incluyas secretos en el repositorio ni uses variables `NEXT_PUBLIC_*` con credenciales, ya que serían visibles en el navegador.
 
-Esta versión pública es una demostración educativa estática en cuanto a datos: no tiene login, backend, envío de correos ni captura de credenciales. El progreso se guarda solo en el almacenamiento local del navegador y puede borrarse desde el panel. No se debe usar para campañas reales ni introducir datos personales.
+## Seguridad
 
-Lee [`docs/10-seguridad-etica-y-privacidad.md`](./docs/10-seguridad-etica-y-privacidad.md) para los límites de producto y [`docs/README.md`](./docs/README.md) para el contexto y la documentación completa.
+La aplicación incluye una política de seguridad de contenido (CSP) y encabezados de seguridad configurados desde Next.js. Para más detalle sobre los límites éticos y de privacidad del proyecto, consulta [docs/10-seguridad-etica-y-privacidad.md](./docs/10-seguridad-etica-y-privacidad.md).
+
+Si encuentras una vulnerabilidad, abre un issue con una descripción general o contacta directamente con el autor.
+
+## Autor
+
+**Tu nombre** · Estudiante de Desarrollo de Aplicaciones Web (DAW)
+
+- Web: [https://cybersimulator-delta.vercel.app](https://tu-proyecto.vercel.app/)
+- LinkedIn: [https://linkedin.com/KevinBarrutia](https://www.linkedin.com/in/kevin-barrutia-1a42a01aa/)
+- GitHub: [https://github.com/KevinBarrutia](https://github.com/KevinBarrutia)
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia MIT. Consulta el archivo [LICENSE](./LICENSE).
