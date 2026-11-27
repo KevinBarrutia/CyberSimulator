@@ -1,0 +1,128 @@
+{
+  "id": "phishing-004",
+  "category": "phishing",
+  "difficulty": "hard",
+  "title": "Aprobación con dominio casi igual",
+  "briefing": "Sigues en Talleres Orión. Los pagos se aprueban en portal.talleresorion.com, nunca respondiendo a un hilo suelto. Laura Méndez es la directora financiera. Su correo real es l.mendez@talleresorion.com.",
+  "mailbox": "alex.rivera@talleresorion.com",
+  "content": {
+    "kind": "email",
+    "fromName": "Laura Méndez",
+    "fromAddress": "l.mendez@talleresorion.com",
+    "replyTo": "l.mendez@talleres-orion.com",
+    "to": "alex.rivera@talleresorion.com",
+    "subject": "Re: aprobación de la transferencia",
+    "date": "Hoy, 16:41",
+    "preview": "Alex, necesito que confirmes este pago antes de las 18:00. Es el portal de siempre.",
+    "blocks": [
+      { "type": "text", "text": "Alex," },
+      {
+        "type": "text",
+        "inspectId": "request",
+        "text": "Necesito que confirmes esta transferencia antes de las 18:00. El proveedor cierra caja hoy y no puedo entrar al portal desde el tren. Es el enlace de siempre."
+      },
+      {
+        "type": "text",
+        "text": "Cuando lo valides, respóndeme a este mismo mensaje. Gracias, Laura."
+      },
+      {
+        "type": "link",
+        "id": "link-portal",
+        "label": "https://portal.talleresorion.com/pagos",
+        "href": "https://portal.talleres-orion.com/pagos"
+      }
+    ]
+  },
+  "inspectables": [
+    {
+      "id": "sender",
+      "label": "Remitente y respuesta",
+      "anchor": "sender",
+      "facts": [
+        { "label": "Nombre visible", "value": "Laura Méndez" },
+        { "label": "From", "value": "l.mendez@talleresorion.com", "tone": "good" },
+        { "label": "Reply-To", "value": "l.mendez@talleres-orion.com", "tone": "bad" },
+        { "label": "Diferencia", "value": "El Reply-To inserta un guion: talleres-orion.com", "tone": "bad" }
+      ],
+      "signalId": "reply-to"
+    },
+    {
+      "id": "request",
+      "label": "Petición",
+      "anchor": "body",
+      "quote": "confirmar esta transferencia antes de las 18:00",
+      "facts": [
+        { "label": "Qué pide", "value": "Aprobar un pago fuera del proceso, porque ella no puede entrar", "tone": "bad" },
+        { "label": "Proceso real", "value": "Los pagos se aprueban en el portal, no desde un hilo", "tone": "good" }
+      ],
+      "signalId": "unusual"
+    },
+    {
+      "id": "link-portal",
+      "label": "Enlace",
+      "anchor": "link",
+      "facts": [
+        { "label": "Texto visible", "value": "https://portal.talleresorion.com/pagos" },
+        { "label": "URL real", "value": "https://portal.talleres-orion.com/pagos", "tone": "bad" },
+        { "label": "Diferencia", "value": "Un guion entre talleres y orion", "tone": "bad" }
+      ],
+      "signalId": "lookalike-link"
+    }
+  ],
+  "signals": [
+    {
+      "id": "reply-to",
+      "criterion": "reply_to_mismatch",
+      "label": "La respuesta va a otro dominio",
+      "explanation": "El From imita el buzón real de Laura. El Reply-To es talleres-orion.com, con un guion que el dominio de la empresa no lleva."
+    },
+    {
+      "id": "unusual",
+      "criterion": "unusual_request",
+      "label": "Pide saltarse el proceso de pagos",
+      "explanation": "Aprobar una transferencia desde el correo, con prisa y porque ella «no puede entrar», no es el circuito de Orión."
+    },
+    {
+      "id": "lookalike-link",
+      "criterion": "lookalike_domain",
+      "label": "El enlace visible no es la URL real",
+      "explanation": "El texto muestra portal.talleresorion.com. El destino real es portal.talleres-orion.com. Un solo guion cambia el sitio."
+    }
+  ],
+  "actions": [
+    { "id": "report", "label": "Reportar phishing", "type": "report", "result": "success" },
+    { "id": "open", "label": "Abrir y confirmar el pago", "type": "open", "result": "failure" },
+    { "id": "ignore", "label": "Dejarlo en la bandeja", "type": "ignore", "result": "missed" }
+  ],
+  "outcomes": {
+    "success": {
+      "headline": "Amenaza detectada",
+      "summary": "El nombre de Laura no bastaba: la respuesta y el enlace usaban otro dominio.",
+      "steps": [
+        "El From copiaba el buzón real.",
+        "El Reply-To añadía un guion.",
+        "El texto del enlace y la URL real no eran el mismo sitio.",
+        "La prisa por un pago fuera de proceso cerraba el patrón."
+      ]
+    },
+    "failure": {
+      "headline": "Has caído",
+      "summary": "Confirmar el pago abre un portal gemelo y autoriza una transferencia que no existe en Orión.",
+      "steps": [
+        "La página repetía el portal interno, incluido tu nombre.",
+        "El botón de confirmar no hablaba con el banco de la empresa.",
+        "En un caso real, el pago lo ordena quien controla el dominio con guion.",
+        "Responder al hilo también habría llegado al Reply-To falso."
+      ]
+    },
+    "missed": {
+      "headline": "No has caído, pero no lo has detectado",
+      "summary": "No has confirmado el pago, y el hilo sigue pareciendo de tu directora.",
+      "steps": [
+        "No se ha autorizado nada.",
+        "El guion del dominio y el Reply-To han quedado sin marcar.",
+        "Este tipo de suplantación funciona justo porque el nombre es real."
+      ]
+    }
+  }
+}

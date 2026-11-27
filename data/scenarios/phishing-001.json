@@ -1,0 +1,128 @@
+{
+  "id": "phishing-001",
+  "category": "phishing",
+  "difficulty": "easy",
+  "title": "Cuenta a punto de bloquearse",
+  "briefing": "Tienes una cuenta en Banco Litoral. El dominio oficial del banco, en esta simulación, es bancolitoral.es. Revisa el aviso antes de decidir.",
+  "mailbox": "alex.rivera@correo.es",
+  "content": {
+    "kind": "email",
+    "fromName": "Banco Litoral",
+    "fromAddress": "alertas@banco-litoral-seguro.com",
+    "replyTo": "alertas@banco-litoral-seguro.com",
+    "to": "alex.rivera@correo.es",
+    "subject": "Acción requerida: su cuenta se bloqueará hoy",
+    "date": "Hoy, 09:14",
+    "preview": "Si no verifica su identidad en 2 horas, la cuenta quedará suspendida.",
+    "blocks": [
+      { "type": "text", "text": "Estimado cliente," },
+      {
+        "type": "text",
+        "inspectId": "urgency",
+        "text": "Hemos detectado un acceso inusual desde un dispositivo nuevo. Si no verifica su identidad en las próximas 2 horas, su cuenta quedará suspendida y los cargos pendientes serán rechazados."
+      },
+      {
+        "type": "text",
+        "text": "Para evitar el bloqueo, confirme sus datos en el enlace seguro del banco. El equipo de seguridad de Banco Litoral."
+      },
+      {
+        "type": "link",
+        "id": "link-verificar",
+        "label": "Verificar identidad",
+        "href": "https://banco-litoral-seguro.com/verificar"
+      }
+    ]
+  },
+  "inspectables": [
+    {
+      "id": "sender",
+      "label": "Remitente",
+      "anchor": "sender",
+      "facts": [
+        { "label": "Nombre visible", "value": "Banco Litoral" },
+        { "label": "Dirección real", "value": "alertas@banco-litoral-seguro.com", "tone": "bad" },
+        { "label": "Dominio oficial", "value": "bancolitoral.es", "tone": "good" },
+        { "label": "Reply-To", "value": "alertas@banco-litoral-seguro.com", "tone": "bad" }
+      ],
+      "signalId": "domain-mismatch"
+    },
+    {
+      "id": "urgency",
+      "label": "Plazo del mensaje",
+      "anchor": "body",
+      "quote": "Si no verifica su identidad en las próximas 2 horas, su cuenta quedará suspendida",
+      "facts": [
+        { "label": "Presión", "value": "2 horas o la cuenta se suspende", "tone": "bad" },
+        { "label": "Qué pide", "value": "Confirmar datos de identidad desde el correo", "tone": "bad" }
+      ],
+      "signalId": "urgency"
+    },
+    {
+      "id": "link-verificar",
+      "label": "Enlace",
+      "anchor": "link",
+      "facts": [
+        { "label": "Texto visible", "value": "Verificar identidad" },
+        { "label": "URL real", "value": "https://banco-litoral-seguro.com/verificar", "tone": "bad" },
+        { "label": "Destino esperado", "value": "un dominio bancolitoral.es", "tone": "good" }
+      ],
+      "signalId": "credential-link"
+    }
+  ],
+  "signals": [
+    {
+      "id": "domain-mismatch",
+      "criterion": "domain_mismatch",
+      "label": "El dominio no es el del banco",
+      "explanation": "El nombre dice Banco Litoral, pero el correo sale de banco-litoral-seguro.com. El dominio oficial de la simulación es bancolitoral.es."
+    },
+    {
+      "id": "urgency",
+      "criterion": "urgency",
+      "label": "Amenaza de bloqueo en 2 horas",
+      "explanation": "El plazo corto y la suspensión buscan que pulses sin comprobar el remitente. Un aviso real no depende de un enlace con ultimátum."
+    },
+    {
+      "id": "credential-link",
+      "criterion": "credential_request",
+      "label": "El enlace pide verificar la identidad",
+      "explanation": "El botón lleva a banco-litoral-seguro.com para confirmar datos. La URL no pertenece al dominio oficial."
+    }
+  ],
+  "actions": [
+    { "id": "report", "label": "Reportar phishing", "type": "report", "result": "success" },
+    { "id": "open", "label": "Abrir el enlace", "type": "open", "result": "failure" },
+    { "id": "ignore", "label": "Dejarlo en la bandeja", "type": "ignore", "result": "missed" }
+  ],
+  "outcomes": {
+    "success": {
+      "headline": "Amenaza detectada",
+      "summary": "No has abierto el enlace. Has tratado el aviso como phishing.",
+      "steps": [
+        "El nombre visible imitaba a Banco Litoral.",
+        "La dirección real usaba otro dominio.",
+        "El botón pedía confirmar la identidad fuera del sitio oficial.",
+        "Reportarlo corta el intento antes de entregar datos."
+      ]
+    },
+    "failure": {
+      "headline": "Has caído",
+      "summary": "Abrir el enlace te saca del correo y te deja en una página que imita al banco.",
+      "steps": [
+        "La página mostraba el logo de Banco Litoral y un formulario de acceso.",
+        "Ahí se pedían usuario y clave.",
+        "En un caso real, esos datos quedarían en manos de quien envió el correo.",
+        "La cuenta podría usarse sin que el banco te hubiera escrito."
+      ]
+    },
+    "missed": {
+      "headline": "No has caído, pero no lo has detectado",
+      "summary": "Ignorar el correo evita el enlace, y el aviso sigue ahí sin clasificar.",
+      "steps": [
+        "No has entregado datos.",
+        "Tampoco has marcado el dominio falso ni la urgencia.",
+        "El mismo patrón puede repetirse mañana con otro remitente."
+      ]
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "phishing-005",
+  "category": "phishing",
+  "difficulty": "medium",
+  "title": "Aviso interno sin trampa",
+  "briefing": "Último caso en Talleres Orión. No todos los correos son un ataque. El dominio de sistemas es talleresorion.com y el detalle vive en intranet.talleresorion.com. Decide si este aviso pide algo o solo informa.",
+  "mailbox": "alex.rivera@talleresorion.com",
+  "content": {
+    "kind": "email",
+    "fromName": "Mesa de sistemas",
+    "fromAddress": "sistemas@talleresorion.com",
+    "replyTo": "sistemas@talleresorion.com",
+    "to": "alex.rivera@talleresorion.com",
+    "subject": "Mantenimiento del portal el sábado, 10:00–12:00",
+    "date": "Hoy, 17:05",
+    "preview": "El sábado el portal interno no estará disponible de 10:00 a 12:00. No tienes que hacer nada.",
+    "blocks": [
+      { "type": "text", "text": "Hola Alex," },
+      {
+        "type": "text",
+        "inspectId": "body-check",
+        "text": "El sábado el portal interno no estará disponible de 10:00 a 12:00 por mantenimiento. No tienes que hacer nada ni confirmar este aviso."
+      },
+      {
+        "type": "text",
+        "text": "Si quieres el detalle, está publicado en la intranet. Mesa de sistemas."
+      },
+      {
+        "type": "link",
+        "id": "link-intranet",
+        "label": "Ver el estado en la intranet",
+        "href": "https://intranet.talleresorion.com/estado"
+      }
+    ]
+  },
+  "inspectables": [
+    {
+      "id": "sender",
+      "label": "Remitente",
+      "anchor": "sender",
+      "facts": [
+        { "label": "Nombre visible", "value": "Mesa de sistemas" },
+        { "label": "Dirección real", "value": "sistemas@talleresorion.com", "tone": "good" },
+        { "label": "Reply-To", "value": "sistemas@talleresorion.com", "tone": "good" },
+        { "label": "Dominio de la empresa", "value": "talleresorion.com", "tone": "good" }
+      ]
+    },
+    {
+      "id": "body-check",
+      "label": "Qué te piden",
+      "anchor": "body",
+      "quote": "No tienes que hacer nada ni confirmar este aviso.",
+      "facts": [
+        { "label": "Petición", "value": "Ninguna. Es informativo.", "tone": "good" },
+        { "label": "Credenciales", "value": "No pide clave, código ni pago", "tone": "good" },
+        { "label": "Presión", "value": "El horario es el del corte, no un ultimátum para pulsar", "tone": "good" }
+      ]
+    },
+    {
+      "id": "link-intranet",
+      "label": "Enlace",
+      "anchor": "link",
+      "facts": [
+        { "label": "Texto visible", "value": "Ver el estado en la intranet" },
+        { "label": "URL real", "value": "https://intranet.talleresorion.com/estado", "tone": "good" },
+        { "label": "Coincide", "value": "El destino es el dominio de Orión", "tone": "good" }
+      ]
+    }
+  ],
+  "signals": [],
+  "actions": [
+    { "id": "archive", "label": "Es legítimo: archivar", "type": "archive", "result": "success" },
+    { "id": "report", "label": "Reportar phishing", "type": "report", "result": "failure" },
+    { "id": "open", "label": "Abrir la intranet", "type": "open", "result": "success" }
+  ],
+  "outcomes": {
+    "success": {
+      "headline": "Bien leído",
+      "summary": "El aviso informa de un corte y no pide datos. Dominio, respuesta y enlace coinciden.",
+      "steps": [
+        "Remitente y Reply-To son sistemas@talleresorion.com.",
+        "El texto dice que no hay que confirmar nada.",
+        "La URL real es intranet.talleresorion.com.",
+        "Marcar como phishing aquí sería una falsa alarma."
+      ]
+    },
+    "failure": {
+      "headline": "Falsa alarma",
+      "summary": "Has reportado un aviso interno que no pide claves ni cambia de dominio.",
+      "steps": [
+        "El dominio era el de la empresa, sin letras de más.",
+        "No había ultimátum ni formulario.",
+        "Una falsa alarma tapa los avisos reales de sistemas.",
+        "La duda se resuelve inspeccionando, no reportando por sistema."
+      ]
+    }
+  }
+}

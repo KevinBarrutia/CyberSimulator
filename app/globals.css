@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --color-bg: #090c0f;
+  --color-panel: #101418;
+  --color-panel-2: #171d22;
+  --color-line: #2c3840;
+  --color-ink: #e7ece8;
+  --color-muted: #8e9ba4;
+  --color-teal: #8fd0c6;
+  --color-teal-dim: #1c3a36;
+  --color-amber: #e3b86a;
+  --color-danger: #e07a68;
+  --color-ok: #8fcea6;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(1000px 480px at 80% -10%, rgba(143, 208, 198, 0.08), transparent 55%),
+    var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 80%);
+  z-index: 0;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #1c3a36;
+  color: #e7ece8;
+}

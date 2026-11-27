@@ -1,0 +1,128 @@
+{
+  "id": "phishing-003",
+  "category": "phishing",
+  "difficulty": "medium",
+  "title": "Nómina en un enlace externo",
+  "briefing": "Trabajas en Talleres Orión. Nóminas y documentos internos salen de @talleresorion.com. Hoy aparece este mensaje.",
+  "mailbox": "alex.rivera@talleresorion.com",
+  "content": {
+    "kind": "email",
+    "fromName": "Recursos Humanos",
+    "fromAddress": "nominas@orion-rrhh.co",
+    "replyTo": "nominas@orion-rrhh.co",
+    "to": "alex.rivera@talleresorion.com",
+    "subject": "Nómina de septiembre — revisar hoy",
+    "date": "Hoy, 13:26",
+    "preview": "Tu nómina ya está disponible. Ábrela en OneDrive antes de las 18:00.",
+    "blocks": [
+      { "type": "text", "text": "Hola Alex," },
+      {
+        "type": "text",
+        "inspectId": "pressure",
+        "text": "Tu nómina de septiembre ya está disponible. Revísala hoy antes de las 18:00 para confirmar que el importe es correcto. Si no la abres, el documento caduca."
+      },
+      {
+        "type": "text",
+        "text": "Por seguridad la hemos compartido fuera del correo. Entra con tu cuenta de la empresa."
+      },
+      {
+        "type": "link",
+        "id": "link-nomina",
+        "label": "Abrir en OneDrive",
+        "href": "https://onedrive-documentos.share-file.co/nominas/septiembre"
+      }
+    ]
+  },
+  "inspectables": [
+    {
+      "id": "sender",
+      "label": "Remitente",
+      "anchor": "sender",
+      "facts": [
+        { "label": "Nombre visible", "value": "Recursos Humanos" },
+        { "label": "Dirección real", "value": "nominas@orion-rrhh.co", "tone": "bad" },
+        { "label": "Dominio de la empresa", "value": "talleresorion.com", "tone": "good" }
+      ],
+      "signalId": "external-hr"
+    },
+    {
+      "id": "pressure",
+      "label": "Caducidad",
+      "anchor": "body",
+      "quote": "Si no la abres, el documento caduca.",
+      "facts": [
+        { "label": "Presión", "value": "Hay que abrirlo hoy, antes de las 18:00", "tone": "bad" },
+        { "label": "Petición", "value": "Entrar con la cuenta de la empresa", "tone": "bad" }
+      ],
+      "signalId": "urgency"
+    },
+    {
+      "id": "link-nomina",
+      "label": "Enlace",
+      "anchor": "link",
+      "facts": [
+        { "label": "Texto visible", "value": "Abrir en OneDrive" },
+        { "label": "URL real", "value": "https://onedrive-documentos.share-file.co/nominas/septiembre", "tone": "bad" },
+        { "label": "Qué parece", "value": "Un documento de Microsoft", "tone": "neutral" },
+        { "label": "Dónde acaba", "value": "share-file.co, no un dominio de Microsoft ni de Orión", "tone": "bad" }
+      ],
+      "signalId": "fake-cloud"
+    }
+  ],
+  "signals": [
+    {
+      "id": "external-hr",
+      "criterion": "external_internal",
+      "label": "Nómina desde un dominio ajeno",
+      "explanation": "Recursos Humanos escribe desde orion-rrhh.co. Talleres Orión usa talleresorion.com. Un documento interno no cambia de dominio."
+    },
+    {
+      "id": "urgency",
+      "criterion": "urgency",
+      "label": "El documento caduca hoy",
+      "explanation": "La hora límite y la caducidad empujan a entrar sin mirar la URL. Una nómina real sigue disponible en el portal de la empresa."
+    },
+    {
+      "id": "fake-cloud",
+      "criterion": "link_mismatch",
+      "label": "El texto dice OneDrive y la URL no",
+      "explanation": "El botón promete OneDrive. La dirección real es onedrive-documentos.share-file.co y pide la cuenta de la empresa."
+    }
+  ],
+  "actions": [
+    { "id": "report", "label": "Reportar phishing", "type": "report", "result": "success" },
+    { "id": "open", "label": "Abrir la nómina", "type": "open", "result": "failure" },
+    { "id": "ignore", "label": "Dejarlo en la bandeja", "type": "ignore", "result": "missed" }
+  ],
+  "outcomes": {
+    "success": {
+      "headline": "Amenaza detectada",
+      "summary": "Has visto que la nómina no salía de Talleres Orión ni de OneDrive.",
+      "steps": [
+        "El nombre «Recursos Humanos» no cambia el dominio orion-rrhh.co.",
+        "La caducidad a las 18:00 era presión, no un plazo del portal interno.",
+        "La URL acababa en share-file.co.",
+        "Reportarlo evita escribir la clave de la empresa en una página ajena."
+      ]
+    },
+    "failure": {
+      "headline": "Has caído",
+      "summary": "La página imitaba un documento compartido y pedía la cuenta de Orión.",
+      "steps": [
+        "El formulario mostraba el logo de la empresa y un campo de contraseña.",
+        "No era el portal interno ni el servicio en la nube que nombraba el botón.",
+        "En un caso real, esa clave abre el correo y los documentos de trabajo.",
+        "La simulación se detiene aquí: no hay página ni envío de datos."
+      ]
+    },
+    "missed": {
+      "headline": "No has caído, pero no lo has detectado",
+      "summary": "No has abierto la nómina, y el mensaje sigue pareciendo interno.",
+      "steps": [
+        "Evitas entregar la clave.",
+        "No has señalado el dominio externo ni el enlace engañoso.",
+        "Un compañero puede abrir el mismo aviso si nadie lo reporta."
+      ]
+    }
+  }
+}

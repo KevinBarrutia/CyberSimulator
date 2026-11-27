@@ -1,0 +1,145 @@
+{
+  "id": "phishing-002",
+  "category": "phishing",
+  "difficulty": "easy",
+  "title": "Paquete que no espera",
+  "briefing": "No has comprado nada esta semana. PaqSur, en esta simulación, avisa solo desde paqsur.es. Llega este correo a tu bandeja personal.",
+  "mailbox": "alex.rivera@correo.es",
+  "content": {
+    "kind": "email",
+    "fromName": "PaqSur Avisos",
+    "fromAddress": "envios@paqsur-entrega.net",
+    "replyTo": "envios@paqsur-entrega.net",
+    "to": "alex.rivera@correo.es",
+    "subject": "No pudimos entregar su paquete #PS-44921",
+    "date": "Hoy, 11:02",
+    "preview": "Su envío está retenido. Descargue la etiqueta y confirme la dirección.",
+    "blocks": [
+      { "type": "text", "inspectId": "greeting", "text": "Hola," },
+      {
+        "type": "text",
+        "text": "Su envío PS-44921 está retenido en plataforma porque la dirección está incompleta. Si no confirma hoy, el paquete será devuelto al origen."
+      },
+      {
+        "type": "attachment",
+        "id": "adjunto-etiqueta",
+        "name": "etiqueta_envio.html",
+        "meta": "HTML · 48 KB"
+      },
+      {
+        "type": "link",
+        "id": "link-seguimiento",
+        "label": "Confirmar dirección",
+        "href": "http://paqsur-entrega.net/track/PS-44921"
+      }
+    ]
+  },
+  "inspectables": [
+    {
+      "id": "sender",
+      "label": "Remitente",
+      "anchor": "sender",
+      "facts": [
+        { "label": "Nombre visible", "value": "PaqSur Avisos" },
+        { "label": "Dirección real", "value": "envios@paqsur-entrega.net", "tone": "bad" },
+        { "label": "Dominio oficial", "value": "paqsur.es", "tone": "good" }
+      ],
+      "signalId": "lookalike"
+    },
+    {
+      "id": "greeting",
+      "label": "Saludo",
+      "anchor": "body",
+      "quote": "Hola,",
+      "facts": [
+        { "label": "Trato", "value": "No usa tu nombre", "tone": "bad" },
+        { "label": "Contexto", "value": "No esperas ningún paquete esta semana", "tone": "bad" }
+      ],
+      "signalId": "generic-greeting"
+    },
+    {
+      "id": "adjunto-etiqueta",
+      "label": "Adjunto",
+      "anchor": "attachment",
+      "facts": [
+        { "label": "Nombre", "value": "etiqueta_envio.html" },
+        { "label": "Tipo", "value": "Documento HTML, no un PDF de transporte", "tone": "bad" },
+        { "label": "Origen", "value": "No lo has solicitado", "tone": "bad" }
+      ],
+      "signalId": "attachment"
+    },
+    {
+      "id": "link-seguimiento",
+      "label": "Enlace",
+      "anchor": "link",
+      "facts": [
+        { "label": "Texto visible", "value": "Confirmar dirección" },
+        { "label": "URL real", "value": "http://paqsur-entrega.net/track/PS-44921", "tone": "bad" },
+        { "label": "Detalle", "value": "HTTP, sin el dominio paqsur.es", "tone": "bad" }
+      ],
+      "signalId": "link-mismatch"
+    }
+  ],
+  "signals": [
+    {
+      "id": "lookalike",
+      "criterion": "lookalike_domain",
+      "label": "Dominio que imita a PaqSur",
+      "explanation": "paqsur-entrega.net no es paqsur.es. El extra «-entrega» y el .net cambian el sitio."
+    },
+    {
+      "id": "generic-greeting",
+      "criterion": "generic_greeting",
+      "label": "Saludo genérico y paquete inesperado",
+      "explanation": "No te llama por tu nombre y habla de un envío que no has pedido. Encaja con un cebo masivo."
+    },
+    {
+      "id": "attachment",
+      "criterion": "unexpected_attachment",
+      "label": "Adjunto HTML no pedido",
+      "explanation": "Una etiqueta de transporte real suele ser PDF. Un HTML adjunto es un archivo para abrir en el navegador, no un justificante."
+    },
+    {
+      "id": "link-mismatch",
+      "criterion": "link_mismatch",
+      "label": "El seguimiento no apunta a PaqSur",
+      "explanation": "El botón habla de confirmar la dirección, pero la URL es http://paqsur-entrega.net, no el dominio oficial."
+    }
+  ],
+  "actions": [
+    { "id": "report", "label": "Reportar phishing", "type": "report", "result": "success" },
+    { "id": "open", "label": "Abrir enlace y adjunto", "type": "open", "result": "failure" },
+    { "id": "ignore", "label": "Dejarlo en la bandeja", "type": "ignore", "result": "missed" }
+  ],
+  "outcomes": {
+    "success": {
+      "headline": "Amenaza detectada",
+      "summary": "Has parado un aviso de paquetería que no salía de PaqSur.",
+      "steps": [
+        "El dominio añadía palabras y cambiaba el .es por .net.",
+        "El saludo no te identificaba y el paquete no existía en tu semana.",
+        "El adjunto era HTML, no un documento de envío.",
+        "Reportarlo evita abrir tanto el enlace como el archivo."
+      ]
+    },
+    "failure": {
+      "headline": "Has caído",
+      "summary": "Abrir el aviso te lleva a una página de seguimiento falsa y a un archivo HTML.",
+      "steps": [
+        "La página pedía dirección, teléfono y un pago de «gestión».",
+        "El HTML no era una etiqueta: abría otra página con el mismo formulario.",
+        "En un caso real, esos datos sirven para suplantar tu entrega o tu tarjeta.",
+        "Nada de esto se ha ejecutado: es la representación del resultado."
+      ]
+    },
+    "missed": {
+      "headline": "No has caído, pero no lo has detectado",
+      "summary": "No has abierto nada, y el aviso sigue mezclado con el correo de verdad.",
+      "steps": [
+        "La decisión segura a medias es no pulsar.",
+        "Sin marcarlo, el mismo cebo de paquetería vuelve a colarse.",
+        "Las señales estaban en el dominio, el saludo, el adjunto y la URL."
+      ]
+    }
+  }
+}
