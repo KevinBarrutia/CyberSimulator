@@ -91,7 +91,7 @@ Si encuentras una vulnerabilidad, abre un issue con una descripción general o c
 
 ## Autor
 
-**Tu nombre** · Estudiante de Desarrollo de Aplicaciones Web (DAW)
+**Kevin Barrutia** · Estudiante de Desarrollo de Aplicaciones Web (DAW)
 
 - Web: [https://cybersimulator-delta.vercel.app](https://tu-proyecto.vercel.app/)
 - LinkedIn: [https://linkedin.com/KevinBarrutia](https://www.linkedin.com/in/kevin-barrutia-1a42a01aa/)
